@@ -112,21 +112,3 @@ def delete_album(request, album_id):
         album.delete()
         messages.success(request, "Запись удалена из базы данных.")
     return redirect('home')
-
-def ajax_search(request):
-    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-        query = request.GET.get('q', '')
-        if query:
-            results = Album.objects.filter(title__icontains=query) | Album.objects.filter(artist__icontains=query)
-            
-            data = [{
-                'id': album.id,
-                'title': album.title,
-                'artist': album.artist,
-                'year': album.year,
-                'genre': album.genre,
-                'tracks': album.tracks
-            } for album in results]
-            return JsonResponse({'results': data})
-        return JsonResponse({'results': []})
-    return JsonResponse({'error': 'Invalid request'}, status=400)
